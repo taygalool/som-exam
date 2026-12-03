@@ -1,0 +1,303 @@
+{
+  "title": "Form Four Examination, 2023 - ICT",
+  "exam_id": "puntland_12_ict_2023",
+  "year": 2023,
+  "subject": "ICT",
+  "grade": 12,
+  "total_marks": 100,
+  "questions": [
+    {
+      "id": 1,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "10. Which one is a programming language used for creating interactive web pages?",
+      "diagram": null,
+      "options": [
+        "A. JavaScript",
+        "B. Perl",
+        "C. Cobol",
+        "D. Visual Basic"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 2,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "11. Microsoft Photo Application is?",
+      "diagram": null,
+      "options": [
+        "A. A photo editing software",
+        "B. A video editing software",
+        "C. A web development software",
+        "D. A programming language"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 3,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "12. Which operating systems support Microsoft Photo Application?",
+      "diagram": null,
+      "options": [
+        "A. macOS",
+        "B. Linux d. Android",
+        "C. Windows 7 and higher",
+        "D. Android"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 4,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "13. In flowchart designs, this symbol represents as:",
+      "diagram": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" preserveAspectRatio=\"xMidYMid meet\" font-family=\"Arial, Helvetica, sans-serif\" viewBox=\"0 0 240 80\"><rect x=\"20\" y=\"15\" width=\"200\" height=\"50\" rx=\"25\" ry=\"25\" fill=\"#ffffff\" stroke=\"#222\" stroke-width=\"2\"/></svg>",
+        "caption": "Flowchart symbol: a horizontal rounded rectangle (oval-ended box)."
+      },
+      "options": [
+        "A. Termination Symbol",
+        "B. Decision Symbol",
+        "C. Connection Symbol",
+        "D. Input Symbol"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 5,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "14. Which file formats are supported by Microsoft Photo Application?",
+      "diagram": null,
+      "options": [
+        "A. PDF and SVG",
+        "B. MP4 and AVI",
+        "C. TXT and DOCX",
+        "D. JPEG and PNG"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 6,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "15. What is the purpose of the <html> tag in HTML?",
+      "diagram": null,
+      "options": [
+        "A. To define a section of a document",
+        "B. To define a hyperlink",
+        "C. To define the beginning of an HTML document",
+        "D. To define a form"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 7,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "16. The used to define HTML title is:",
+      "diagram": null,
+      "options": [
+        "A. <head>",
+        "B. <title>",
+        "C. <body>",
+        "D. <footer>"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 8,
+      "section": "PART ONE: MULTIPLE CHOICE (34 MARKS)",
+      "question": "17. Which of the following jobs is NOT typically found in the ICT industry?",
+      "diagram": null,
+      "options": [
+        "A. Software developer",
+        "B. Network engineer",
+        "C. Electrician",
+        "D. Cybersecurity analyst"
+      ],
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 9,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 1: MICROSOFT ACCESS DATABASE (12 MARKS)",
+      "question": "A) The diagram below shows the steps of how to create blank database in Microsoft Access\nName the Steps labeled A-D. (4 marks)\n  Step: A ____________\n  Step: B ____________\n  Step: C ____________\n  Step: D ____________",
+      "diagram": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" preserveAspectRatio=\"xMidYMid meet\" font-family=\"Arial, Helvetica, sans-serif\" viewBox=\"0 0 640 360\">\n<rect x=\"0\" y=\"0\" width=\"640\" height=\"360\" fill=\"#f3f3f3\"/>\n<rect x=\"0\" y=\"0\" width=\"110\" height=\"360\" fill=\"#7a7a7a\"/>\n<text x=\"55\" y=\"34\" fill=\"#fff\" font-size=\"14\" text-anchor=\"middle\">Access</text>\n<rect x=\"40\" y=\"62\" width=\"30\" height=\"24\" fill=\"none\" stroke=\"#ddd\" stroke-width=\"1.5\"/><text x=\"55\" y=\"104\" fill=\"#eee\" font-size=\"11\" text-anchor=\"middle\">Home</text>\n<rect x=\"0\" y=\"120\" width=\"110\" height=\"120\" fill=\"#ffffff\"/>\n<path d=\"M47 145 h12 l6 6 v18 h-18 z\" fill=\"#444\"/>\n<text x=\"55\" y=\"205\" fill=\"#222\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Step: A</text>\n<rect x=\"40\" y=\"275\" width=\"30\" height=\"20\" fill=\"none\" stroke=\"#ddd\" stroke-width=\"1.5\"/><text x=\"55\" y=\"315\" fill=\"#eee\" font-size=\"11\" text-anchor=\"middle\">Open</text>\n<text x=\"140\" y=\"45\" fill=\"#333\" font-size=\"26\">New</text>\n<rect x=\"140\" y=\"70\" width=\"140\" height=\"150\" fill=\"#fff\" stroke=\"#ccc\"/>\n<path d=\"M160 85 h60 l20 20 v95 h-80 z\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"2\"/>\n<ellipse cx=\"245\" cy=\"170\" rx=\"22\" ry=\"7\" fill=\"#ccc\" stroke=\"#999\"/><rect x=\"223\" y=\"170\" width=\"44\" height=\"40\" fill=\"#ccc\"/><ellipse cx=\"245\" cy=\"210\" rx=\"22\" ry=\"7\" fill=\"#bbb\" stroke=\"#999\"/>\n<rect x=\"150\" y=\"235\" width=\"120\" height=\"26\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"2\"/><text x=\"210\" y=\"253\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Step: B</text>\n<rect x=\"300\" y=\"70\" width=\"140\" height=\"120\" fill=\"#fff\" stroke=\"#ccc\"/>\n<path d=\"M315 80 h55 l18 18 v80 h-73 z\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"2\"/>\n<ellipse cx=\"400\" cy=\"150\" rx=\"20\" ry=\"6\" fill=\"#ccc\" stroke=\"#999\"/><rect x=\"380\" y=\"150\" width=\"40\" height=\"30\" fill=\"#ccc\"/><ellipse cx=\"400\" cy=\"180\" rx=\"20\" ry=\"6\" fill=\"#bbb\" stroke=\"#999\"/>\n<text x=\"460\" y=\"62\" font-size=\"13\" fill=\"#333\">Blank database</text>\n<rect x=\"455\" y=\"72\" width=\"130\" height=\"30\" fill=\"#fff\" stroke=\"#222\" stroke-width=\"2\"/><text x=\"520\" y=\"92\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Step: C</text>\n<rect x=\"592\" y=\"77\" width=\"20\" height=\"20\" fill=\"#fff\" stroke=\"#555\"/><path d=\"M596 90 l3 -6 h10 l-3 6 z\" fill=\"none\" stroke=\"#555\"/>\n<rect x=\"470\" y=\"112\" width=\"55\" height=\"55\" fill=\"#555\"/><path d=\"M490 128 h10 l6 6 v14 h-16 z\" fill=\"none\" stroke=\"#ddd\"/>\n<text x=\"497\" y=\"185\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Step: D</text>\n</svg>",
+        "caption": "Microsoft Access backstage 'New' screen with four labelled steps: A (left menu item), B (Blank database template), C (file name box under 'Blank database'), D (Create button)."
+      },
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 10,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 1: MICROSOFT ACCESS DATABASE (12 MARKS)",
+      "question": "B) The diagram below shows list of student information (3 marks)\nHow can you sort student's name in Access Database?",
+      "diagram": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" preserveAspectRatio=\"xMidYMid meet\" font-family=\"Arial, Helvetica, sans-serif\" viewBox=\"0 0 700 240\">\n<rect x=\"0\" y=\"0\" width=\"700\" height=\"125\" fill=\"#ececec\" stroke=\"#999\"/>\n<g font-size=\"12\" fill=\"#222\">\n<text x=\"10\" y=\"18\">File</text><text x=\"50\" y=\"18\" font-weight=\"bold\">Home</text><text x=\"100\" y=\"18\">Create</text><text x=\"155\" y=\"18\">External Data</text><text x=\"255\" y=\"18\">Database Tools</text><text x=\"365\" y=\"18\">Help</text><text x=\"410\" y=\"18\">Table Fields</text><text x=\"495\" y=\"18\">Table</text>\n<line x1=\"48\" y1=\"23\" x2=\"88\" y2=\"23\" stroke=\"#222\" stroke-width=\"2\"/>\n<text x=\"15\" y=\"65\">View</text><text x=\"15\" y=\"112\">Views</text>\n<text x=\"60\" y=\"65\">Paste</text><text x=\"105\" y=\"45\">Cut</text><text x=\"105\" y=\"65\">Copy</text><text x=\"105\" y=\"85\">Format Painter</text><text x=\"85\" y=\"112\">Clipboard</text>\n<text x=\"210\" y=\"65\">Filter</text><text x=\"255\" y=\"45\">↑ Ascending</text><text x=\"255\" y=\"65\">↓ Descending</text><text x=\"255\" y=\"85\">Remove Sort</text>\n<text x=\"345\" y=\"45\">Selection ▾</text><text x=\"345\" y=\"65\">Advanced ▾</text><text x=\"345\" y=\"85\">Toggle Filter</text><text x=\"280\" y=\"112\">Sort &amp; Filter</text>\n<text x=\"445\" y=\"65\">Refresh All ▾</text><text x=\"530\" y=\"45\">New</text><text x=\"530\" y=\"65\">Save</text><text x=\"530\" y=\"85\">✕ Delete ▾</text>\n<text x=\"610\" y=\"45\">Σ Totals</text><text x=\"610\" y=\"65\">Spelling</text><text x=\"610\" y=\"85\">More ▾</text><text x=\"530\" y=\"112\">Records</text>\n</g>\n<g stroke=\"#bbb\"><line x1=\"50\" y1=\"32\" x2=\"50\" y2=\"115\"/><line x1=\"200\" y1=\"32\" x2=\"200\" y2=\"115\"/><line x1=\"435\" y1=\"32\" x2=\"435\" y2=\"115\"/></g>\n<rect x=\"30\" y=\"132\" width=\"70\" height=\"20\" fill=\"#fff\" stroke=\"#999\"/><text x=\"40\" y=\"146\" font-size=\"12\">infor ✕</text>\n<g font-size=\"12\">\n<rect x=\"30\" y=\"152\" width=\"640\" height=\"22\" fill=\"#ddd\" stroke=\"#999\"/>\n<rect x=\"250\" y=\"152\" width=\"110\" height=\"88\" fill=\"#bdbdbd\"/>\n<text x=\"70\" y=\"168\">ID ▾</text><text x=\"145\" y=\"168\">Student ID ▾</text><text x=\"255\" y=\"168\">Student Name ▾</text><text x=\"365\" y=\"168\">Mother Name ▾</text><text x=\"485\" y=\"168\">Age ▾</text><text x=\"565\" y=\"168\" font-style=\"italic\">Click to Add ▾</text>\n<text x=\"125\" y=\"192\" text-anchor=\"end\">2</text><text x=\"145\" y=\"192\">C21-100</text><text x=\"255\" y=\"192\">Mohamed</text><text x=\"365\" y=\"192\">Fadumo</text><text x=\"540\" y=\"192\" text-anchor=\"end\">20</text>\n<text x=\"125\" y=\"214\" text-anchor=\"end\">3</text><text x=\"145\" y=\"214\">C21-101</text><text x=\"255\" y=\"214\">Sabirin</text><text x=\"365\" y=\"214\">Nadiifo</text><text x=\"540\" y=\"214\" text-anchor=\"end\">0</text>\n<text x=\"40\" y=\"235\">*</text><text x=\"125\" y=\"235\" text-anchor=\"end\">(New)</text><text x=\"540\" y=\"235\" text-anchor=\"end\">0</text>\n</g>\n<g stroke=\"#999\" fill=\"none\"><rect x=\"30\" y=\"152\" width=\"640\" height=\"88\"/><line x1=\"30\" y1=\"196\" x2=\"670\" y2=\"196\"/><line x1=\"30\" y1=\"218\" x2=\"670\" y2=\"218\"/>\n<line x1=\"140\" y1=\"152\" x2=\"140\" y2=\"240\"/><line x1=\"250\" y1=\"152\" x2=\"250\" y2=\"240\"/><line x1=\"360\" y1=\"152\" x2=\"360\" y2=\"240\"/><line x1=\"470\" y1=\"152\" x2=\"470\" y2=\"240\"/><line x1=\"560\" y1=\"152\" x2=\"560\" y2=\"240\"/></g>\n</svg>",
+        "caption": "Access Home ribbon (Views, Clipboard, Sort & Filter, Records groups) above the table 'infor' with fields ID, Student ID, Student Name (selected), Mother Name, Age; records: 2 C21-100 Mohamed Fadumo 20; 3 C21-101 Sabirin Nadiifo 0."
+      },
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 11,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 1: MICROSOFT ACCESS DATABASE (12 MARKS)",
+      "question": "C) How can you open an Access database in Microsoft Access? (2 marks)\n\nD) List three Access Data types (3 marks)\n  i.\n  ii.\n  iii.",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 12,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 2: INTRODUCTION TO COMPUTER PROGRAMMING (16 MARKS)",
+      "question": "A) write two steps for writing a program (2 marks)\n\nB) Fill in the following blanks with the appropriate words from the box (3 marks)\n  [ - Computer Program  - Computer Programmer  - Computer Programming Language ]\n  i. ____________ It is a procedure and method used to develop the software programs\n  ii. ____________ it is executions that cause the computer to behave and work well\n  iii. ____________ The person who writes instructions that tells the computer what to do\n\nC) Define variable in programming languages? (1 mark)",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 13,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 2: INTRODUCTION TO COMPUTER PROGRAMMING (16 MARKS)",
+      "question": "D) Match the terms with their definitions in the table below. (5 marks)\nFirst one is done for you. (1. SQL → C)\n\nTerm or word:\n  1. SQL\n  2. Swift\n  3. HTML\n  4. String\n  5. R Language\n  6. Go or Golang\n\nDefinition:\n  A. Hypertext Markup Language\n  B. Is data type used to store a character consisting text and numeric values.\n  C. Structured Query Language\n  D. Is a programming language used for machine learning application and statistical analytics.\n  E. Was created by Google to be system-level programming language.\n  F. Is used to create apps for mac computers and Apple mobile devices.",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": [
+        {
+          "item": "1. SQL",
+          "match": "A. Hypertext Markup Language"
+        },
+        {
+          "item": "2. Swift",
+          "match": "B. Is data type used to store a character consisting text and numeric values."
+        },
+        {
+          "item": "3. HTML",
+          "match": "C. Structured Query Language"
+        },
+        {
+          "item": "4. String",
+          "match": "D. Is a programming language used for machine learning application and statistical analytics."
+        },
+        {
+          "item": "5. R Language",
+          "match": "E. Was created by Google to be system-level programming language."
+        },
+        {
+          "item": "6. Go or Golang",
+          "match": "F. Is used to create apps for mac computers and Apple mobile devices."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 2: INTRODUCTION TO COMPUTER PROGRAMMING (16 MARKS)",
+      "question": "E) The below diagram shows HTML page\nCreate the HTML code of the above page containing tags (header, title, body, h1, h2) (5 marks)\nN.B:\n  Title: Moe & H.E\n  h1: Ministry of Education\n  h2: ICT Exam Paper",
+      "diagram": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" preserveAspectRatio=\"xMidYMid meet\" font-family=\"Arial, Helvetica, sans-serif\" viewBox=\"0 0 520 170\">\n<rect x=\"1\" y=\"1\" width=\"518\" height=\"168\" fill=\"#fff\" stroke=\"#999\"/>\n<rect x=\"1\" y=\"1\" width=\"518\" height=\"28\" fill=\"#eee\"/>\n<rect x=\"10\" y=\"5\" width=\"150\" height=\"24\" fill=\"#fff\" stroke=\"#ccc\"/><text x=\"20\" y=\"21\" font-size=\"11\" fill=\"#555\">◎ Moe &amp; H.E</text><text x=\"148\" y=\"21\" font-size=\"11\" fill=\"#555\">×</text><text x=\"172\" y=\"21\" font-size=\"13\" fill=\"#555\">+</text>\n<rect x=\"1\" y=\"29\" width=\"518\" height=\"24\" fill=\"#f7f7f7\"/><text x=\"12\" y=\"46\" font-size=\"12\" fill=\"#777\">←  →  C   ⓘ File</text>\n<text x=\"20\" y=\"98\" font-family=\"Times New Roman, serif\" font-size=\"26\" font-weight=\"bold\">Ministry of Education</text>\n<text x=\"20\" y=\"138\" font-family=\"Times New Roman, serif\" font-size=\"18\" font-weight=\"bold\">ICT Exam Paper</text>\n</svg>",
+        "caption": "Browser window with tab titled 'Moe & H.E' showing heading 'Ministry of Education' (h1) and sub-heading 'ICT Exam Paper' (h2)."
+      },
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 15,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 3: INTRODUCTION TO MULTIMEDIA (20 MARKS)",
+      "question": "A) Explain the fundamental concepts of multimedia and hypermedia (2 marks)\n\nB) list the five components of Multimedia systems (5 marks)",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 16,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 3: INTRODUCTION TO MULTIMEDIA (20 MARKS)",
+      "question": "C) Recognize the image file format below. Name what they stand for (5 marks)\n\n| Image format | Stands for |\n|---|---|\n| 1. EPS | |\n| 2. PNG | |\n| 3. JPG | |\n| 4. PDF | |\n| 5. GIF | |",
+      "diagram": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" preserveAspectRatio=\"xMidYMid meet\" font-family=\"Arial, Helvetica, sans-serif\" viewBox=\"0 0 440 110\"><rect x=\"0\" y=\"0\" width=\"440\" height=\"110\" fill=\"#e6e6e6\"/><path d=\"M30 20 h45 l15 15 v55 h-60 z\" fill=\"#f5f5f5\" stroke=\"#bbb\"/><rect x=\"24\" y=\"52\" width=\"58\" height=\"24\" rx=\"3\" fill=\"#555\"/><text x=\"53\" y=\"69\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"bold\">EPS</text><path d=\"M112 20 h45 l15 15 v55 h-60 z\" fill=\"#f5f5f5\" stroke=\"#bbb\"/><rect x=\"106\" y=\"52\" width=\"58\" height=\"24\" rx=\"3\" fill=\"#555\"/><text x=\"135\" y=\"69\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"bold\">PNG</text><path d=\"M194 20 h45 l15 15 v55 h-60 z\" fill=\"#f5f5f5\" stroke=\"#bbb\"/><rect x=\"188\" y=\"52\" width=\"58\" height=\"24\" rx=\"3\" fill=\"#555\"/><text x=\"217\" y=\"69\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"bold\">JPG</text><path d=\"M276 20 h45 l15 15 v55 h-60 z\" fill=\"#f5f5f5\" stroke=\"#bbb\"/><rect x=\"270\" y=\"52\" width=\"58\" height=\"24\" rx=\"3\" fill=\"#555\"/><text x=\"299\" y=\"69\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"bold\">PDF</text><path d=\"M358 20 h45 l15 15 v55 h-60 z\" fill=\"#f5f5f5\" stroke=\"#bbb\"/><rect x=\"352\" y=\"52\" width=\"58\" height=\"24\" rx=\"3\" fill=\"#555\"/><text x=\"381\" y=\"69\" font-size=\"14\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"bold\">GIF</text></svg>",
+        "caption": "Five file icons labelled EPS, PNG, JPG, PDF and GIF."
+      },
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 17,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 3: INTRODUCTION TO MULTIMEDIA (20 MARKS)",
+      "question": "D) State the three steps of how to open Microsoft photo application. (3 marks)\n  a.\n  b.\n  c.",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 18,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 3: INTRODUCTION TO MULTIMEDIA (20 MARKS)",
+      "question": "E) Using the window below, what is the function of marked pen button? (1 mark)\nAnswer: ____________",
+      "diagram": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" preserveAspectRatio=\"xMidYMid meet\" font-family=\"Arial, Helvetica, sans-serif\" viewBox=\"0 0 600 150\">\n<rect x=\"1\" y=\"1\" width=\"598\" height=\"148\" fill=\"#fff\" stroke=\"#bbb\"/>\n<rect x=\"1\" y=\"1\" width=\"598\" height=\"70\" fill=\"#ececec\"/>\n<rect x=\"10\" y=\"10\" width=\"30\" height=\"30\" fill=\"#777\"/><text x=\"25\" y=\"31\" font-size=\"16\" fill=\"#fff\" text-anchor=\"middle\">←</text>\n<text x=\"50\" y=\"28\" font-size=\"11\" fill=\"#555\">Photos</text>\n<text x=\"540\" y=\"25\" font-size=\"13\" fill=\"#555\">–   □   ×</text>\n<text x=\"400\" y=\"58\" font-size=\"13\" fill=\"#555\">▷     +     ⇪     ☰    …</text>\n<text x=\"250\" y=\"105\" font-size=\"22\" fill=\"#333\">Album</text>\n<circle cx=\"325\" cy=\"98\" r=\"9\" fill=\"none\" stroke=\"#333\" stroke-width=\"1.5\"/><path d=\"M320 103 l8 -9 l2 2 l-8 9 z\" fill=\"#333\"/>\n<path d=\"M340 98 l14 -9 v5 h40 v8 h-40 v5 z\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"1.5\"/>\n<text x=\"230\" y=\"132\" font-size=\"11\" fill=\"#666\">Created on 4/4/2023 · 1 item</text>\n</svg>",
+        "caption": "Microsoft Photos album window; an arrow points to the pen icon next to the album title 'Album' (Created on 4/4/2023 · 1 item)."
+      },
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 19,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 3: INTRODUCTION TO MULTIMEDIA (20 MARKS)",
+      "question": "F) Fill in the following table the suitable sentences for raster and vector from the box below. (4 marks)\n  [ -File format (JPEG, GIF, PNG)\n    - Small file size\n    - File format (SVG, PDF, ESP)\n    - Large file size ]\n\n| Raster | Vector |\n|---|---|\n| | |\n| | |",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 20,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 4: CAREER PROSPECTS IN ICT INDUSTRIES (18 MARKS)",
+      "question": "A) Fill in the blanks with their definitions in the space provided below. (5 marks)\n(Data analysts, Hardware Engineer, IT Manager, Software developer, Software Engineering).\n  1. ____________ they regularly work closely with programmers and administrators.\n  2. ____________ is in charge of setting up and managing computer network.\n  3. ____________ is in charge of an organization's electronic networks.\n  4. ____________ supervise the manufacturing, installation, and test computers\n  5. ____________ specialize in gathering, analyzing and interpreting data.",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    },
+    {
+      "id": 21,
+      "section": "PART TWO: STRUCTURAL QUESTIONS (66 MARKS) — QUESTION 4: CAREER PROSPECTS IN ICT INDUSTRIES (18 MARKS)",
+      "question": "B) List five components of Job Application Form format. (5 marks)\n\nC) Name four ICT professional careers. (4 marks)\n\nD) Discuss at least four components that Curriculum Vita (CV) format must contain. (4 marks)",
+      "diagram": null,
+      "options": null,
+      "correct_index": null,
+      "answer_guide": null,
+      "matching_pairs": null
+    }
+  ]
+}
