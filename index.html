@@ -87,14 +87,23 @@
         <!-- 3. FULL RESULT SCREEN -->
         <section id="screen-result" class="hidden space-y-6">
             <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm text-center space-y-4">
-                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
-                <h2 class="text-2xl font-bold text-slate-900">Waad Dhamaysay Imtixaanka!</h2>
-                <p class="text-slate-600 max-w-lg mx-auto">Imtixaankaaga waa la gudbiyay si guul ah.</p>
+                <div id="result-icon" class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+                <h2 id="result-heading" class="text-2xl font-bold text-slate-900">Waad Dhamaysay Imtixaanka!</h2>
+                <p id="result-subtext" class="text-slate-600 max-w-lg mx-auto">Imtixaankaaga waa la gudbiyay si guul ah.</p>
                 <div class="inline-flex items-center px-6 py-3 bg-slate-50 border border-slate-200 rounded-xl space-x-6 space-x-reverse">
                     <div>
                         <span class="block text-xs uppercase text-slate-400 font-bold">Xaalada</span>
-                        <span class="text-sm font-bold text-emerald-600">Waa La Gudbiyay</span>
+                        <span id="result-status" class="text-sm font-bold text-emerald-600">Waa La Gudbiyay</span>
                     </div>
+                    <div id="result-score-box" class="hidden">
+                        <span class="block text-xs uppercase text-slate-400 font-bold">Natiijada</span>
+                        <span id="result-score-text" class="text-sm font-bold text-blue-700">-</span>
+                    </div>
+                </div>
+                <div id="result-actions" class="pt-3 flex justify-center gap-3 hidden">
+                    <a id="btn-view-results" href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition">
+                        📊 Eeg Natiijada Faahfaahsan
+                    </a>
                 </div>
             </div>
         </section>
@@ -122,6 +131,11 @@
             return (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
         }
 
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramUserId = urlParams.get('user_id') || tg?.initDataUnsafe?.user?.id || '';
+        const submitApiBase = (urlParams.get('api') || API_BASE).replace(/\/+$/, '');
+        let currentExamFile = '';
+
         let rawExamData = null;
         let normalizedExamData = null;
         let activeSectionIndex = 0;
@@ -140,7 +154,6 @@
             renderExamList();
             showLoading(false);
 
-            const urlParams = new URLSearchParams(window.location.search);
             const file = urlParams.get('file');
             if (file) {
                 fetchAndStartExam(file);
@@ -217,6 +230,7 @@
 
             try {
                 const cleanName = String(filePathOrName).split('/').pop();
+                currentExamFile = cleanName;
                 const response = await fetch(`${API_BASE}/api/exams/${encodeURIComponent(cleanName)}`, {
                     headers: {
                         "X-Telegram-Init-Data": getTelegramInitData()
@@ -594,12 +608,139 @@
             loadQuestion();
         }
 
-        function confirmSubmit() {
-            if (confirm("Ma rabtaa inaad gudbiso imtixaanka?")) {
+        function parseExamMetaFromFilename() {
+            const basename = (currentExamFile || '').split('/').pop().replace('.json', '');
+            const parts = basename.split('_');
+            return {
+                region: parts[0] || 'somalia',
+                grade: parts[1] || '12',
+                subject: parts[2] || normalizedExamData?.title || 'exam',
+                year: parts.slice(3).join('-') || '2024'
+            };
+        }
+
+        function buildSubmissionPayload() {
+            const meta = parseExamMetaFromFilename();
+            const sections = normalizedExamData.sections.map((sec) => {
+                const questions = sec.questions.map((q, qIdx) => {
+                    let studentAnswer = '';
+                    const maxMarks = Number(q.marks || q.max_marks || q.points || (q.options && q.options.length > 0 ? 1 : 5));
+
+                    if (q.matching_pairs && q.matching_pairs.length > 0) {
+                        studentAnswer = q.matching_pairs.map((pair, pIdx) => {
+                            const letter = userAnswers[`match_${q.id}_${pIdx}`] || '';
+                            let matchedText = 'Aan la dooran';
+                            if (letter && q._shuffledColB) {
+                                const displayIdx = letter.charCodeAt(0) - 65;
+                                const origIdx = q._shuffledColB[displayIdx];
+                                if (origIdx !== undefined && q.matching_pairs[origIdx]) {
+                                    matchedText = q.matching_pairs[origIdx].match;
+                                }
+                            }
+                            return `${pIdx + 1}. ${pair.item} -> ${letter || '-'} (${matchedText})`;
+                        }).join(' | ');
+                    } else if (q.options && q.options.length > 0) {
+                        const chosenIdx = userAnswers[q.id];
+                        studentAnswer = chosenIdx !== undefined ? q.options[chosenIdx] : 'Aan la dooran';
+                    } else {
+                        const rawText = q.question || '';
+                        const parts = rawText.split(/\n(?=[A-Z]\.\s)/);
+                        let subParts = parts.slice(1);
+                        if (parts[0] && parts[0].trim().match(/^[A-Z]\.\s/)) subParts = parts;
+                        if (subParts.length === 0) subParts = [rawText];
+
+                        studentAnswer = subParts.map((sp, sIdx) => {
+                            const val = (userAnswers[`ans_${q.id}_sub_${sIdx}`] || '').trim();
+                            const label = sp.trim().split('\n')[0].slice(0, 40);
+                            return subParts.length > 1 ? `[${label}] ${val || 'Ma jawaabin'}` : (val || 'Ma jawaabin');
+                        }).join(' | ');
+                    }
+
+                    return {
+                        question_number: qIdx + 1,
+                        question_text: q.question || '',
+                        student_answer: studentAnswer,
+                        correct_answer: q.answer || q.correct_answer || '',
+                        max_marks: maxMarks
+                    };
+                });
+
+                return {
+                    section_name: sec.title,
+                    questions
+                };
+            });
+
+            return {
+                user_id: paramUserId,
+                region: meta.region,
+                grade: meta.grade,
+                subject: meta.subject,
+                year: meta.year,
+                sections
+            };
+        }
+
+        async function confirmSubmit() {
+            if (!confirm("Ma rabtaa inaad gudbiso imtixaanka?")) return;
+
+            if (!paramUserId) {
+                screenExam.classList.add('hidden');
+                screenExam.classList.remove('flex');
+                screenResult.classList.remove('hidden');
+                document.getElementById('result-icon').innerText = '⚠️';
+                document.getElementById('result-icon').className = 'w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
+                document.getElementById('result-heading').innerText = 'User ID Lama Helin';
+                document.getElementById('result-subtext').innerText = 'Fadlan ka fur imtixaanka gudaha Telegram bot-ka si loo diiwaangeliyo natiijadaada.';
+                document.getElementById('result-status').innerText = 'Lama Dirin';
+                document.getElementById('result-status').className = 'text-sm font-bold text-amber-600';
+                return;
+            }
+
+            showLoading(true, "🤖 AI-ga ayaa saxaya imtixaankaaga, fadlan sug...");
+
+            try {
+                const payload = buildSubmissionPayload();
+                const res = await fetch(`${submitApiBase}/api/submit_exam`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                showLoading(false);
+                screenHome.classList.add('hidden');
                 screenExam.classList.add('hidden');
                 screenExam.classList.remove('flex');
                 screenResult.classList.remove('hidden');
                 btnHomeNav.classList.remove('hidden');
+
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.error || 'Server error');
+                }
+
+                document.getElementById('result-heading').innerText = 'Waad Dhamaysay & AI-ga Waa Saxay!';
+                document.getElementById('result-subtext').innerText = 'Natiijadaada oo faahfaahsan waxaa laguugu soo diray Telegram chat-ka iyo khaanadda 📊 Results.';
+                document.getElementById('result-status').innerText = 'Waa La Saxay ✓';
+                document.getElementById('result-score-box').classList.remove('hidden');
+                document.getElementById('result-score-text').innerText = `${data.total_score} / ${data.max_score} (${data.percentage}%)`;
+
+                const resultsLink = `./results.html?user_id=${paramUserId}&result_id=${data.result_id}&api=${encodeURIComponent(submitApiBase)}`;
+                document.getElementById('btn-view-results').href = resultsLink;
+                document.getElementById('result-actions').classList.remove('hidden');
+            } catch (err) {
+                showLoading(false);
+                screenHome.classList.add('hidden');
+                screenResult.classList.remove('hidden');
+                btnHomeNav.classList.remove('hidden');
+                document.getElementById('result-icon').innerText = '❌';
+                document.getElementById('result-icon').className = 'w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
+                document.getElementById('result-heading').innerText = 'Cilad Ayaa Dhacday';
+                document.getElementById('result-subtext').innerText = `Lama diri karin imtixaanka: ${err.message}`;
+                document.getElementById('result-status').innerText = 'Fashilmay';
+                document.getElementById('result-status').className = 'text-sm font-bold text-red-600';
             }
         }
     </script>
