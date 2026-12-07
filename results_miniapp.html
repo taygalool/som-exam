@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Somali Exam Prep — Natiijooyinka</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .header h1 { font-size: 1.25rem; font-weight: 700; }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .exam-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .exam-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .exam-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      background: conic-gradient(var(--accent) calc(var(--pct) * 1%), #334155 0);
+      position: relative;
+    }
+    .ring::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      background: var(--bg);
+      border-radius: 50%;
+    }
+    .ring span { position: relative; z-index: 1; }
+
+    .score-meta h2 { font-size: 1.05rem; margin-bottom: 2px; }
+    .score-meta p { font-size: 0.84rem; color: var(--muted); }
+    .grade-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pass { background: var(--green-bg); color: var(--green); }
+    .fail { background: var(--red-bg); color: var(--red); }
+
+    .summary-box {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 14px 16px;
+      background: var(--surface-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .section-title { font-weight: 700; font-size: 0.95rem; }
+    .section-score {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .questions-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .q-item {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .q-num { font-weight: 700; font-size: 0.85rem; color: var(--muted); }
+    .q-marks {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .q-marks.full { background: var(--green-bg); color: var(--green); }
+    .q-marks.partial { background: var(--amber-bg); color: var(--amber); }
+    .q-marks.zero { background: var(--red-bg); color: var(--red); }
+
+    .q-text { font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; }
+    .ans-row { font-size: 0.82rem; margin-bottom: 4px; color: #cbd5e1; }
+    .ans-row strong { color: var(--text); }
+    .q-feedback {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📊 Natiijooyinkaaga</h1>
+    <span class="badge" id="examCountBadge">0 Imtixaan</span>
+  </div>
+
+  <div class="exam-tabs" id="examTabs"></div>
+  <div id="contentArea">
+    <div class="empty">⏳ Waxaa la soo dejinayaa natiijooyinka...</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get("user_id") || tg?.initDataUnsafe?.user?.id || "";
+    const apiBase = params.get("api") || window.location.origin;
+
+    let allResults = [];
+
+    async function loadResults() {
+      const content = document.getElementById("contentArea");
+      if (!userId) {
+        content.innerHTML = `<div class="empty">⚠️ User ID lama helin. Fadlan ka fur Mini App-ka gudaha Telegram bot-ka.</div>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${apiBase}/api/results/${userId}`);
+        const data = await res.json();
+        allResults = data.results || [];
+        document.getElementById("examCountBadge").textContent = `${allResults.length} Imtixaan`;
+
+        if (allResults.length === 0) {
+          content.innerHTML = `<div class="empty">📭 Weli ma jiro imtixaan la saxay.</div>`;
+          return;
+        }
+
+        renderTabs();
+        const targetId = Number(params.get("result_id"));
+        const initialIdx = targetId ? Math.max(0, allResults.findIndex(r => r.id === targetId)) : 0;
+        renderExam(initialIdx);
+      } catch (err) {
+        content.innerHTML = `<div class="empty">❌ Lama soo heli karin xogta natiijooyinka. Hubi xiriirka server-ka.</div>`;
+      }
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("examTabs");
+      tabsEl.innerHTML = allResults.map((r, i) => `
+        <button class="exam-tab ${i === 0 ? "active" : ""}" onclick="selectExam(${i})">
+          ${r.subject.toUpperCase()} (${r.year})
+        </button>
+      `).join("");
+    }
+
+    window.selectExam = function(idx) {
+      document.querySelectorAll(".exam-tab").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+      renderExam(idx);
+    };
+
+    function renderExam(idx) {
+      const r = allResults[idx];
+      const isPass = r.percentage >= 50;
+
+      const sectionsHtml = (r.sections || []).map((sec) => {
+        const qsHtml = (sec.questions || []).map((q) => {
+          const markClass = q.marks_awarded >= q.max_marks ? "full" : (q.marks_awarded > 0 ? "partial" : "zero");
+          return `
+            <div class="q-item">
+              <div class="q-top">
+                <span class="q-num">Su'aasha ${q.question_number}</span>
+                <span class="q-marks ${markClass}">${q.marks_awarded} / ${q.max_marks} pts</span>
+              </div>
+              <div class="q-text">${escapeHtml(q.question_text || "")}</div>
+              <div class="ans-row"><strong>Jawaabtaada:</strong> ${escapeHtml(String(q.student_answer ?? "-"))}</div>
+              <div class="ans-row"><strong>Jawaabta Saxda ah:</strong> ${escapeHtml(String(q.correct_answer ?? "-"))}</div>
+              ${q.feedback ? `<div class="q-feedback">💡 ${escapeHtml(q.feedback)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="section-card">
+            <div class="section-header">
+              <span class="section-title">${escapeHtml(sec.section_name || "Qayb")}</span>
+              <span class="section-score">${sec.section_score} / ${sec.section_max}</span>
+            </div>
+            <div class="questions-list">${qsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("contentArea").innerHTML = `
+        <div class="score-card">
+          <div class="ring" style="--pct:${r.percentage}"><span>${r.percentage}%</span></div>
+          <div class="score-meta">
+            <h2>${r.subject.toUpperCase()} — ${r.year}</h2>
+            <p>${r.region.toUpperCase()} • Fasalka ${r.grade} • ${r.total_score}/${r.max_score} Dhibcood</p>
+            <span class="grade-pill ${isPass ? "pass" : "fail"}">${escapeHtml(r.grade_label || "")}</span>
+          </div>
+        </div>
+        ${r.ai_summary ? `<div class="summary-box">🤖 <strong>Faallada AI-ga:</strong> ${escapeHtml(r.ai_summary)}</div>` : ""}
+        ${sectionsHtml}
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    loadResults();
+  </script>
+</body>
+</html>
