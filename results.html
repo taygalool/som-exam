@@ -228,13 +228,27 @@
       }
 
       try {
-        const res = await fetch(`${apiBase}/api/results/${userId}`);
+        let res = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            res = await fetch(`${apiBase}/api/results/${userId}`);
+            if (res.ok) break;
+          } catch (e) {
+            if (attempt === 1) throw e;
+            await new Promise(r => setTimeout(r, 700));
+          }
+        }
         const data = await res.json();
         allResults = data.results || [];
+        const pendingCount = Number(data.pending_count || 0);
         document.getElementById("examCountBadge").textContent = `${allResults.length} Imtixaan`;
 
         if (allResults.length === 0) {
-          content.innerHTML = `<div class="empty">📭 Weli ma jiro imtixaan la saxay.</div>`;
+          if (pendingCount > 0) {
+            content.innerHTML = `<div class="empty">⏳ Waxaad leedahay <strong>${pendingCount}</strong> imtixaan oo hadda guddiga sixitaanku gacanta ku hayo.<br><br>Natiijadu waxay halkan ku soo bixi doontaa 10–20 daqiiqo gudahood.</div>`;
+          } else {
+            content.innerHTML = `<div class="empty">📭 Weli ma jiro imtixaan la saxay.</div>`;
+          }
           return;
         }
 
@@ -304,7 +318,7 @@
             <span class="grade-pill ${isPass ? "pass" : "fail"}">${escapeHtml(r.grade_label || "")}</span>
           </div>
         </div>
-        ${r.ai_summary ? `<div class="summary-box">🤖 <strong>Faallada AI-ga:</strong> ${escapeHtml(r.ai_summary)}</div>` : ""}
+        ${r.ai_summary ? `<div class="summary-box">📝 <strong>Faallada Guddiga Sixitaanka:</strong> ${escapeHtml(r.ai_summary)}</div>` : ""}
         ${sectionsHtml}
       `;
     }
