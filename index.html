@@ -2,7 +2,7 @@
 <html lang="so">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>National Secondary Examination System</title>
     <!-- TELEGRAM WEB APP SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -11,6 +11,8 @@
     <style>
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        button, a, select, input, textarea { touch-action: manipulation; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
@@ -100,10 +102,16 @@
                         <span id="result-score-text" class="text-sm font-bold text-blue-700">-</span>
                     </div>
                 </div>
-                <div id="result-actions" class="pt-3 flex justify-center gap-3 hidden">
+                <div id="result-actions" class="pt-3 flex flex-wrap justify-center gap-3 hidden">
                     <a id="btn-view-results" href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition">
                         📊 Eeg Natiijada Faahfaahsan
                     </a>
+                    <button id="btn-retry-submit" onclick="confirmSubmit(true)" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition">
+                        🔄 Mar Kale Dir Imtixaanka
+                    </button>
+                    <button id="btn-retry-open" onclick="retryLastExam()" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition">
+                        🔄 Isku Day Mar Kale
+                    </button>
                 </div>
             </div>
         </section>
@@ -160,17 +168,73 @@
             }
         });
 
-        async function discoverExams() {
-            try {
-                const response = await fetch(`${API_BASE}/api/exams`, {
-                    headers: {
-                        "X-Telegram-Init-Data": getTelegramInitData()
+        async function fetchWithTimeoutAndRetry(url, options = {}, retries = 2, timeoutMs = 15000) {
+            let lastErr = null;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                let controller = null;
+                let timer = null;
+                try {
+                    const fetchOpts = { ...options };
+                    if (typeof AbortController !== 'undefined') {
+                        controller = new AbortController();
+                        fetchOpts.signal = controller.signal;
+                        timer = setTimeout(() => controller.abort(), timeoutMs);
                     }
-                });
+                    const res = await fetch(url, fetchOpts);
+                    if (timer) clearTimeout(timer);
+                    return res;
+                } catch (err) {
+                    if (timer) clearTimeout(timer);
+                    lastErr = err;
+                    if (attempt < retries) {
+                        await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+                    }
+                }
+            }
+            throw lastErr || new Error("Network error");
+        }
+
+        function askConfirmation(msg) {
+            return new Promise((resolve) => {
+                if (tg && typeof tg.showConfirm === 'function') {
+                    try {
+                        tg.showConfirm(msg, (confirmed) => resolve(Boolean(confirmed)));
+                        return;
+                    } catch (e) {}
+                }
+                try {
+                    resolve(window.confirm(msg));
+                } catch (e) {
+                    resolve(true);
+                }
+            });
+        }
+
+        function retryLastExam() {
+            if (currentExamFile) {
+                fetchAndStartExam(currentExamFile);
+            } else {
+                goHome(true);
+            }
+        }
+
+        async function discoverExams() {
+            const initData = getTelegramInitData();
+            try {
+                const reqOpts = initData ? { headers: { "X-Telegram-Init-Data": initData } } : {};
+                const response = await fetchWithTimeoutAndRetry(`${submitApiBase}/api/exams`, reqOpts, 1, 12000);
                 if (!response.ok) throw new Error(`VPS API failed (${response.status})`);
                 availableExams = await response.json();
+                return;
             } catch (e) {
-                console.error("Failed to load exams from VPS:", e);
+                console.warn("Primary exam discovery failed, retrying without custom headers:", e);
+            }
+            try {
+                const response = await fetchWithTimeoutAndRetry(`${submitApiBase}/api/exams`, {}, 1, 12000);
+                if (!response.ok) throw new Error(`VPS API failed (${response.status})`);
+                availableExams = await response.json();
+            } catch (e2) {
+                console.error("Failed to load exams from VPS:", e2);
                 availableExams = [];
             }
         }
@@ -228,23 +292,56 @@
         async function fetchAndStartExam(filePathOrName) {
             showLoading(true, "Soo raraya imtixaanka...");
 
-            try {
-                const cleanName = String(filePathOrName).split('/').pop();
-                currentExamFile = cleanName;
-                const response = await fetch(`${API_BASE}/api/exams/${encodeURIComponent(cleanName)}`, {
-                    headers: {
-                        "X-Telegram-Init-Data": getTelegramInitData()
-                    }
+            const cleanName = String(filePathOrName).split('/').pop();
+            currentExamFile = cleanName;
+            const encoded = encodeURIComponent(cleanName);
+            const initData = getTelegramInitData();
+
+            const candidates = [];
+            if (initData) {
+                candidates.push({
+                    url: `${submitApiBase}/api/exams/${encoded}`,
+                    opts: { headers: { "X-Telegram-Init-Data": initData } }
                 });
-                if (!response.ok) throw new Error(`Faylka imtixaanka ma furmin (${response.status}): ${cleanName}`);
-                
-                rawExamData = await response.json();
-                normalizedExamData = normalizeExamData(rawExamData);
-                startExam();
-            } catch (err) {
-                alert(`Error opening exam JSON file:\n${err.message}`);
-                showLoading(false);
             }
+            candidates.push({ url: `${submitApiBase}/api/exams/${encoded}`, opts: {} });
+            candidates.push({ url: `./exams/${encoded}`, opts: {} });
+
+            let lastErr = null;
+            for (const cand of candidates) {
+                try {
+                    const response = await fetchWithTimeoutAndRetry(cand.url, cand.opts, 1, 15000);
+                    if (!response.ok) {
+                        lastErr = new Error(`Faylka imtixaanka ma furmin (${response.status}): ${cleanName}`);
+                        continue;
+                    }
+                    rawExamData = await response.json();
+                    normalizedExamData = normalizeExamData(rawExamData);
+                    startExam();
+                    return;
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+
+            showLoading(false);
+            screenHome.classList.add('hidden');
+            screenExam.classList.add('hidden');
+            screenExam.classList.remove('flex');
+            screenResult.classList.remove('hidden');
+            btnHomeNav.classList.remove('hidden');
+
+            document.getElementById('result-icon').innerText = '⚠️';
+            document.getElementById('result-icon').className = 'w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
+            document.getElementById('result-heading').innerText = 'Imtixaanka Ma Furmin';
+            document.getElementById('result-subtext').innerText = `Cilad shabakadeed ayaa dhacday markii la furayay imtixaanka (${lastErr ? lastErr.message : 'Failed to fetch'}). Fadlan hubi internet-kaaga oo mar kale isku day.`;
+            document.getElementById('result-status').innerText = 'Xiriirka Waa Go\'ay';
+            document.getElementById('result-status').className = 'text-sm font-bold text-amber-600';
+            document.getElementById('result-score-box').classList.add('hidden');
+            document.getElementById('btn-view-results').classList.add('hidden');
+            document.getElementById('btn-retry-submit').classList.add('hidden');
+            document.getElementById('btn-retry-open').classList.remove('hidden');
+            document.getElementById('result-actions').classList.remove('hidden');
         }
 
         function simplifySectionName(secTitle) {
@@ -383,8 +480,11 @@
             loadQuestion();
         }
 
-        function goHome() {
-            if (screenExam.classList.contains('flex') && !confirm("Ma rabtaa inaad ka baxdo imtixaanka?")) return;
+        async function goHome(skipConfirm = false) {
+            if (!skipConfirm && screenExam.classList.contains('flex')) {
+                const ok = await askConfirmation("Ma rabtaa inaad ka baxdo imtixaanka?");
+                if (!ok) return;
+            }
             screenExam.classList.add('hidden');
             screenExam.classList.remove('flex');
             screenResult.classList.add('hidden');
@@ -681,8 +781,11 @@
             };
         }
 
-        async function confirmSubmit() {
-            if (!confirm("Ma rabtaa inaad gudbiso imtixaanka?")) return;
+        async function confirmSubmit(skipConfirm = false) {
+            if (!skipConfirm) {
+                const ok = await askConfirmation("Ma rabtaa inaad gudbiso imtixaanka?");
+                if (!ok) return;
+            }
 
             if (!paramUserId) {
                 screenExam.classList.add('hidden');
@@ -697,17 +800,17 @@
                 return;
             }
 
-            showLoading(true, "🤖 AI-ga ayaa saxaya imtixaankaaga, fadlan sug...");
+            showLoading(true, "Waxaa la gudbinayaa imtixaankaaga, fadlan sug...");
 
             try {
                 const payload = buildSubmissionPayload();
-                const res = await fetch(`${submitApiBase}/api/submit_exam`, {
+                const res = await fetchWithTimeoutAndRetry(`${submitApiBase}/api/submit_exam`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(payload)
-                });
+                }, 2, 15000);
                 const data = await res.json();
 
                 showLoading(false);
@@ -721,26 +824,38 @@
                     throw new Error(data.error || 'Server error');
                 }
 
-                document.getElementById('result-heading').innerText = 'Waad Dhamaysay & AI-ga Waa Saxay!';
-                document.getElementById('result-subtext').innerText = 'Natiijadaada oo faahfaahsan waxaa laguugu soo diray Telegram chat-ka iyo khaanadda 📊 Results.';
-                document.getElementById('result-status').innerText = 'Waa La Saxay ✓';
-                document.getElementById('result-score-box').classList.remove('hidden');
-                document.getElementById('result-score-text').innerText = `${data.total_score} / ${data.max_score} (${data.percentage}%)`;
+                document.getElementById('result-icon').innerText = '⏳';
+                document.getElementById('result-icon').className = 'w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
+                document.getElementById('result-heading').innerText = 'Imtixaankaaga Waa La Gudbiyay!';
+                document.getElementById('result-subtext').innerText = 'Jawaabahaaga waxaa loo gudbiyay guddiga sixitaanka. Natiijadaada oo faahfaahsan waxay ku soo bixi doontaa khaanadda 📊 Results iyo Telegram chat-ka 10–20 daqiiqo gudahood.';
+                document.getElementById('result-status').innerText = 'Sixitaan baa socda (10–20 daqiiqo)';
+                document.getElementById('result-status').className = 'text-sm font-bold text-blue-600';
+                document.getElementById('result-score-box').classList.add('hidden');
+                document.getElementById('btn-retry-submit').classList.add('hidden');
+                document.getElementById('btn-retry-open').classList.add('hidden');
 
-                const resultsLink = `./results.html?user_id=${paramUserId}&result_id=${data.result_id}&api=${encodeURIComponent(submitApiBase)}`;
+                const resultsLink = `./results.html?user_id=${paramUserId}&api=${encodeURIComponent(submitApiBase)}`;
                 document.getElementById('btn-view-results').href = resultsLink;
+                document.getElementById('btn-view-results').classList.remove('hidden');
                 document.getElementById('result-actions').classList.remove('hidden');
             } catch (err) {
                 showLoading(false);
                 screenHome.classList.add('hidden');
+                screenExam.classList.add('hidden');
+                screenExam.classList.remove('flex');
                 screenResult.classList.remove('hidden');
                 btnHomeNav.classList.remove('hidden');
                 document.getElementById('result-icon').innerText = '❌';
                 document.getElementById('result-icon').className = 'w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
                 document.getElementById('result-heading').innerText = 'Cilad Ayaa Dhacday';
-                document.getElementById('result-subtext').innerText = `Lama diri karin imtixaanka: ${err.message}`;
+                document.getElementById('result-subtext').innerText = `Lama diri karin imtixaanka: ${err.message}. Fadlan hubi internet-kaaga oo taabo badhanka hoose si aad mar kale u dirto.`;
                 document.getElementById('result-status').innerText = 'Fashilmay';
                 document.getElementById('result-status').className = 'text-sm font-bold text-red-600';
+                document.getElementById('result-score-box').classList.add('hidden');
+                document.getElementById('btn-view-results').classList.add('hidden');
+                document.getElementById('btn-retry-open').classList.add('hidden');
+                document.getElementById('btn-retry-submit').classList.remove('hidden');
+                document.getElementById('result-actions').classList.remove('hidden');
             }
         }
     </script>
