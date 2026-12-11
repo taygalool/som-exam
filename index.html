@@ -21,7 +21,6 @@
     <header class="bg-blue-900 text-white shadow-md">
         <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="flex items-center space-x-3 space-x-reverse">
-                <div class="bg-yellow-400 text-blue-900 font-bold px-3 py-1 rounded text-sm tracking-wider">SOM EXAMS</div>
                 <h1 class="text-xl font-bold tracking-tight hidden sm:block">National Secondary Examination System</h1>
             </div>
             <div class="flex items-center space-x-3 space-x-reverse">
@@ -520,6 +519,211 @@
             return '';
         }
 
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isBlankOnlyText(text) {
+            return /^[\.\s_…-]+$/.test(text.trim());
+        }
+
+        function parseSubPartsInBlock(blockText, blockPrefix) {
+            const lines = blockText.split('\n');
+            const level2Regex = /^\s*((?:\d{1,2}|[a-z])[\.\)])\s*(.*)$/;
+            const romanRegex = /^\s*((?:i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)[\.\)])\s*(.*)$/i;
+
+            let hasLineSubParts = false;
+            let lastWasH = false;
+            const parsedLines = lines.map((line) => {
+                const romMatch = line.match(romanRegex);
+                if (romMatch) {
+                    const marker = romMatch[1].toLowerCase();
+                    if (marker.startsWith('i.') || marker.startsWith('i)')) {
+                        if (!lastWasH) {
+                            hasLineSubParts = true;
+                            return { type: 'roman', marker: romMatch[1], rest: romMatch[2], raw: line };
+                        }
+                    } else {
+                        hasLineSubParts = true;
+                        return { type: 'roman', marker: romMatch[1], rest: romMatch[2], raw: line };
+                    }
+                }
+                const l2Match = line.match(level2Regex);
+                if (l2Match) {
+                    const marker = l2Match[1];
+                    lastWasH = marker.toLowerCase().startsWith('h');
+                    hasLineSubParts = true;
+                    return { type: 'level2', marker: marker, rest: l2Match[2], raw: line };
+                }
+                lastWasH = false;
+                return { type: 'text', raw: line };
+            });
+
+            if (hasLineSubParts) {
+                const stemLines = [];
+                const items = [];
+                let currentL2 = null;
+                let currentLeaf = null;
+
+                parsedLines.forEach((pl) => {
+                    if (pl.type === 'level2') {
+                        if (currentLeaf) {
+                            if (currentL2) currentL2.children.push(currentLeaf);
+                            else items.push(currentLeaf);
+                            currentLeaf = null;
+                        }
+                        if (currentL2) {
+                            items.push(currentL2);
+                        }
+                        currentL2 = {
+                            marker: pl.marker,
+                            text: pl.raw.trim(),
+                            rest: pl.rest.trim(),
+                            children: []
+                        };
+                    } else if (pl.type === 'roman') {
+                        if (currentLeaf) {
+                            if (currentL2) currentL2.children.push(currentLeaf);
+                            else items.push(currentLeaf);
+                        }
+                        currentLeaf = {
+                            marker: pl.marker,
+                            text: pl.raw.trim(),
+                            rest: pl.rest.trim()
+                        };
+                    } else {
+                        if (currentLeaf) {
+                            if (pl.raw.trim() !== '') currentLeaf.text += '\n' + pl.raw.trim();
+                        } else if (currentL2) {
+                            if (pl.raw.trim() !== '') currentL2.text += '\n' + pl.raw.trim();
+                        } else {
+                            stemLines.push(pl.raw);
+                        }
+                    }
+                });
+
+                if (currentLeaf) {
+                    if (currentL2) currentL2.children.push(currentLeaf);
+                    else items.push(currentLeaf);
+                }
+                if (currentL2) {
+                    items.push(currentL2);
+                }
+
+                const groups = [];
+                let fieldIdx = 0;
+                items.forEach((it) => {
+                    if (it.children && it.children.length > 0) {
+                        const childFields = it.children.map((ch) => {
+                            const keySuffix = `${blockPrefix}_${fieldIdx++}`;
+                            return {
+                                keySuffix,
+                                marker: ch.marker,
+                                label: ch.text,
+                                isBlankOnly: isBlankOnlyText(ch.rest)
+                            };
+                        });
+                        groups.push({ subHeader: it.text, fields: childFields });
+                    } else {
+                        const keySuffix = `${blockPrefix}_${fieldIdx++}`;
+                        groups.push({
+                            subHeader: '',
+                            fields: [{
+                                keySuffix,
+                                marker: it.marker,
+                                label: it.text,
+                                isBlankOnly: isBlankOnlyText(it.rest)
+                            }]
+                        });
+                    }
+                });
+
+                return {
+                    stem: stemLines.join('\n').trim(),
+                    groups
+                };
+            }
+
+            const inlineRegex = /(?:^|\|\s*|\s{2,})((?:i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|\d{1,2}|[a-z])[\.\)])\s*\.{2,}/gi;
+            const inlineFields = [];
+            let inlineIdx = 0;
+            lines.forEach((line) => {
+                let m;
+                const rowContext = line.includes('|') ? line.split('|')[0].trim() : '';
+                inlineRegex.lastIndex = 0;
+                while ((m = inlineRegex.exec(line)) !== null) {
+                    const marker = m[1];
+                    const labelText = rowContext && rowContext !== marker ? `${marker} (${rowContext})` : marker;
+                    inlineFields.push({
+                        keySuffix: `${blockPrefix}_${inlineIdx++}`,
+                        marker: labelText,
+                        label: labelText,
+                        isBlankOnly: true
+                    });
+                }
+            });
+
+            if (inlineFields.length > 0) {
+                return {
+                    stem: blockText.trim(),
+                    groups: [{ subHeader: '', fields: inlineFields }]
+                };
+            }
+
+            return {
+                stem: '',
+                groups: [{
+                    subHeader: '',
+                    fields: [{
+                        keySuffix: blockPrefix,
+                        marker: '',
+                        label: blockText.trim(),
+                        isBlankOnly: false
+                    }]
+                }]
+            };
+        }
+
+        function parseStructuredQuestion(rawText) {
+            const text = String(rawText || '');
+            const parts = text.split(/\n(?=[A-Z][\.\)]\s)/);
+
+            let intro = '';
+            let topBlocks = parts;
+
+            if (parts[0] && !parts[0].trim().match(/^[A-Z][\.\)]\s/)) {
+                intro = parts[0].trim();
+                topBlocks = parts.slice(1);
+            }
+
+            if (topBlocks.length === 0 && intro) {
+                topBlocks = [intro];
+                intro = '';
+            }
+
+            const blocks = topBlocks.map((blockStr, bIdx) => {
+                const trimmed = blockStr.trim();
+                const lines = trimmed.split('\n');
+                const firstLine = lines[0] || '';
+                const hasTopHeader = /^[A-Z][\.\)]\s/.test(firstLine);
+
+                const parsedSub = parseSubPartsInBlock(trimmed, `sub_${bIdx}`);
+
+                return {
+                    header: parsedSub.stem,
+                    groups: parsedSub.groups,
+                    hasTopHeader
+                };
+            });
+
+            return { intro, blocks };
+        }
+
         function loadQuestion() {
             const currentSection = normalizedExamData.sections[activeSectionIndex];
             document.getElementById('section-title').innerText = currentSection.title;
@@ -548,6 +752,15 @@
                 qHeader.innerHTML = `<span class="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded mx-1 font-bold">Q${activeQuestionIndex + 1}</span> ${q.question}`;
                 card.appendChild(qHeader);
 
+                if (!q._shuffledColB) {
+                    let indices = q.matching_pairs.map((_, idx) => idx);
+                    for (let i = indices.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [indices[i], indices[j]] = [indices[j], indices[i]];
+                    }
+                    q._shuffledColB = indices;
+                }
+
                 const matchGrid = document.createElement('div');
                 matchGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4 pt-2';
 
@@ -559,42 +772,33 @@
                     const ansKey = `match_${q.id}_${pIdx}`;
                     const selectedVal = userAnswers[ansKey] || '';
                     const row = document.createElement('div');
-                    row.className = 'p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between gap-3';
+                    row.className = 'p-3 bg-slate-50 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3';
                     
                     let selectOptions = `<option value="">-- Dooro --</option>`;
-                    q.matching_pairs.forEach((_, bIdx) => {
-                        const letter = String.fromCharCode(65 + bIdx);
-                        selectOptions += `<option value="${letter}" ${selectedVal === letter ? 'selected' : ''}>${letter}</option>`;
+                    q._shuffledColB.forEach((origIdx) => {
+                        const optVal = String(origIdx);
+                        const optText = q.matching_pairs[origIdx].match;
+                        selectOptions += `<option value="${optVal}" ${selectedVal === optVal ? 'selected' : ''}>${escapeHtml(optText)}</option>`;
                     });
 
                     row.innerHTML = `
-                        <div class="text-sm font-semibold text-slate-800 flex-grow">${pIdx + 1}. ${pair.item}</div>
-                        <select onchange="saveAnswer('${ansKey}', this.value)" class="p-2 text-sm border border-slate-300 rounded bg-white font-bold text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <div class="text-sm font-semibold text-slate-800 flex-grow">${pIdx + 1}. ${escapeHtml(pair.item)}</div>
+                        <select onchange="saveAnswer('${ansKey}', this.value)" class="p-2 text-sm border border-slate-300 rounded bg-white font-semibold text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-52">
                             ${selectOptions}
                         </select>
                     `;
                     colA.appendChild(row);
                 });
 
-                if (!q._shuffledColB) {
-                    let indices = q.matching_pairs.map((_, idx) => idx);
-                    for (let i = indices.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [indices[i], indices[j]] = [indices[j], indices[i]];
-                    }
-                    q._shuffledColB = indices;
-                }
-
                 const colB = document.createElement('div');
                 colB.className = 'space-y-3';
                 colB.innerHTML = `<h5 class="font-bold text-xs text-emerald-900 bg-emerald-50 p-2 rounded">SAFKA B</h5>`;
 
-                q._shuffledColB.forEach((origIdx, displayIdx) => {
-                    const letter = String.fromCharCode(65 + displayIdx);
+                q._shuffledColB.forEach((origIdx) => {
                     const pair = q.matching_pairs[origIdx];
                     const row = document.createElement('div');
                     row.className = 'p-3 bg-slate-50 rounded-lg border border-slate-200 text-sm text-slate-700';
-                    row.innerHTML = `<span class="font-bold text-emerald-600 ml-1">[ ${letter} ]</span> ${pair.match}`;
+                    row.textContent = pair.match;
                     colB.appendChild(row);
                 });
 
@@ -628,39 +832,60 @@
                 qHeader.innerHTML = `<span class="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded mx-1 font-bold">Q${activeQuestionIndex + 1}</span>`;
                 card.appendChild(qHeader);
 
-                const rawText = q.question;
-                const parts = rawText.split(/\n(?=[A-Z]\.\s)/);
-                
-                let introText = parts[0];
-                let subParts = parts.slice(1);
+                const parsed = parseStructuredQuestion(q.question || '');
 
-                if (introText && !introText.trim().match(/^[A-Z]\.\s/)) {
+                if (parsed.intro) {
                     const introP = document.createElement('div');
                     introP.className = 'text-sm text-slate-800 whitespace-pre-line leading-relaxed pb-2';
-                    introP.innerText = introText.trim();
+                    introP.innerText = parsed.intro;
                     card.appendChild(introP);
-                } else {
-                    subParts = parts;
-                }
-
-                if (subParts.length === 0) {
-                    subParts = [rawText];
                 }
 
                 const workspaceDiv = document.createElement('div');
                 workspaceDiv.className = 'space-y-4 pt-2';
 
-                subParts.forEach((subPart, sIdx) => {
-                    const subAnsKey = `ans_${q.id}_sub_${sIdx}`;
-                    const savedVal = userAnswers[subAnsKey] || '';
+                parsed.blocks.forEach((block) => {
+                    const blockBox = document.createElement('div');
+                    blockBox.className = 'p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-3';
 
-                    const subBox = document.createElement('div');
-                    subBox.className = 'p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-2';
-                    subBox.innerHTML = `
-                        <p class="text-sm font-semibold text-slate-800 whitespace-pre-line">${subPart.trim()}</p>
-                        <textarea oninput="saveAnswer('${subAnsKey}', this.value)" rows="3" placeholder="Qor jawaabtaada halkan..." class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-sans">${savedVal}</textarea>
-                    `;
-                    workspaceDiv.appendChild(subBox);
+                    if (block.header) {
+                        const headerP = document.createElement('p');
+                        headerP.className = 'text-sm font-semibold text-slate-800 whitespace-pre-line';
+                        headerP.innerText = block.header;
+                        blockBox.appendChild(headerP);
+                    }
+
+                    block.groups.forEach((grp) => {
+                        if (grp.subHeader) {
+                            const subHeaderP = document.createElement('p');
+                            subHeaderP.className = 'text-sm font-semibold text-slate-800 whitespace-pre-line pt-1';
+                            subHeaderP.innerText = grp.subHeader;
+                            blockBox.appendChild(subHeaderP);
+                        }
+
+                        grp.fields.forEach((field) => {
+                            const ansKey = `ans_${q.id}_${field.keySuffix}`;
+                            const savedVal = userAnswers[ansKey] || '';
+
+                            const fieldWrap = document.createElement('div');
+                            if (field.isBlankOnly) {
+                                fieldWrap.className = 'flex items-center gap-3 bg-white p-2.5 rounded-lg border border-slate-200';
+                                fieldWrap.innerHTML = `
+                                    <span class="text-sm font-bold text-slate-700 min-w-[2.5rem]">${escapeHtml(field.marker || field.label)}</span>
+                                    <input type="text" value="${escapeHtml(savedVal)}" oninput="saveAnswer('${ansKey}', this.value)" placeholder="Qor jawaabtaada halkan..." class="flex-grow p-2 text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-sans">
+                                `;
+                            } else {
+                                fieldWrap.className = 'space-y-2';
+                                fieldWrap.innerHTML = `
+                                    <p class="text-sm font-semibold text-slate-800 whitespace-pre-line">${escapeHtml(field.label)}</p>
+                                    <textarea oninput="saveAnswer('${ansKey}', this.value)" rows="3" placeholder="Qor jawaabtaada halkan..." class="w-full p-3 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-sans">${escapeHtml(savedVal)}</textarea>
+                                `;
+                            }
+                            blockBox.appendChild(fieldWrap);
+                        });
+                    });
+
+                    workspaceDiv.appendChild(blockBox);
                 });
 
                 card.appendChild(workspaceDiv);
@@ -728,13 +953,19 @@
 
                     if (q.matching_pairs && q.matching_pairs.length > 0) {
                         studentAnswer = q.matching_pairs.map((pair, pIdx) => {
-                            const letter = userAnswers[`match_${q.id}_${pIdx}`] || '';
+                            const selectedOrigIdx = userAnswers[`match_${q.id}_${pIdx}`];
                             let matchedText = 'Aan la dooran';
-                            if (letter && q._shuffledColB) {
-                                const displayIdx = letter.charCodeAt(0) - 65;
-                                const origIdx = q._shuffledColB[displayIdx];
-                                if (origIdx !== undefined && q.matching_pairs[origIdx]) {
-                                    matchedText = q.matching_pairs[origIdx].match;
+                            let letter = '';
+                            if (selectedOrigIdx !== undefined && selectedOrigIdx !== '') {
+                                const origIdxNum = Number(selectedOrigIdx);
+                                if (q.matching_pairs[origIdxNum]) {
+                                    matchedText = q.matching_pairs[origIdxNum].match;
+                                }
+                                if (q._shuffledColB) {
+                                    const displayIdx = q._shuffledColB.indexOf(origIdxNum);
+                                    if (displayIdx >= 0) {
+                                        letter = String.fromCharCode(65 + displayIdx);
+                                    }
                                 }
                             }
                             return `${pIdx + 1}. ${pair.item} -> ${letter || '-'} (${matchedText})`;
@@ -743,16 +974,13 @@
                         const chosenIdx = userAnswers[q.id];
                         studentAnswer = chosenIdx !== undefined ? q.options[chosenIdx] : 'Aan la dooran';
                     } else {
-                        const rawText = q.question || '';
-                        const parts = rawText.split(/\n(?=[A-Z]\.\s)/);
-                        let subParts = parts.slice(1);
-                        if (parts[0] && parts[0].trim().match(/^[A-Z]\.\s/)) subParts = parts;
-                        if (subParts.length === 0) subParts = [rawText];
+                        const parsed = parseStructuredQuestion(q.question || '');
+                        const allFields = parsed.blocks.flatMap(b => b.groups.flatMap(g => g.fields));
 
-                        studentAnswer = subParts.map((sp, sIdx) => {
-                            const val = (userAnswers[`ans_${q.id}_sub_${sIdx}`] || '').trim();
-                            const label = sp.trim().split('\n')[0].slice(0, 40);
-                            return subParts.length > 1 ? `[${label}] ${val || 'Ma jawaabin'}` : (val || 'Ma jawaabin');
+                        studentAnswer = allFields.map((f) => {
+                            const val = (userAnswers[`ans_${q.id}_${f.keySuffix}`] || '').trim();
+                            const label = (f.marker || f.label).trim().split('\n')[0].slice(0, 40);
+                            return allFields.length > 1 ? `[${label}] ${val || 'Ma jawaabin'}` : (val || 'Ma jawaabin');
                         }).join(' | ');
                     }
 
