@@ -25,9 +25,6 @@
             </div>
             <div class="flex items-center space-x-3 space-x-reverse">
                 <span id="user-greeting" class="text-xs bg-blue-800 px-3 py-1.5 rounded-full font-medium text-yellow-300">👤 Student</span>
-                <button id="btn-home-nav" onclick="goHome()" class="hidden bg-blue-800 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center space-x-1">
-                    <span>Ku Laabashada Hore</span>
-                </button>
             </div>
         </div>
     </header>
@@ -153,7 +150,6 @@
         const screenLoading = document.getElementById('screen-loading');
         const screenExam = document.getElementById('screen-exam');
         const screenResult = document.getElementById('screen-result');
-        const btnHomeNav = document.getElementById('btn-home-nav');
         const canvas = document.getElementById('question-canvas');
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -328,8 +324,6 @@
             screenExam.classList.add('hidden');
             screenExam.classList.remove('flex');
             screenResult.classList.remove('hidden');
-            btnHomeNav.classList.remove('hidden');
-
             document.getElementById('result-icon').innerText = '⚠️';
             document.getElementById('result-icon').className = 'w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
             document.getElementById('result-heading').innerText = 'Imtixaanka Ma Furmin';
@@ -472,8 +466,6 @@
 
             screenExam.classList.remove('hidden');
             screenExam.classList.add('flex');
-            btnHomeNav.classList.remove('hidden');
-
             document.getElementById('exam-title').innerText = normalizedExamData.title;
             renderSectionTabs();
             loadQuestion();
@@ -488,7 +480,6 @@
             screenExam.classList.remove('flex');
             screenResult.classList.add('hidden');
             screenHome.classList.remove('hidden');
-            btnHomeNav.classList.add('hidden');
         }
 
         function renderSectionTabs() {
@@ -1046,8 +1037,6 @@
                 screenExam.classList.add('hidden');
                 screenExam.classList.remove('flex');
                 screenResult.classList.remove('hidden');
-                btnHomeNav.classList.remove('hidden');
-
                 if (!res.ok || !data.ok) {
                     throw new Error(data.error || 'Server error');
                 }
@@ -1072,7 +1061,6 @@
                 screenExam.classList.add('hidden');
                 screenExam.classList.remove('flex');
                 screenResult.classList.remove('hidden');
-                btnHomeNav.classList.remove('hidden');
                 document.getElementById('result-icon').innerText = '❌';
                 document.getElementById('result-icon').className = 'w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold';
                 document.getElementById('result-heading').innerText = 'Cilad Ayaa Dhacday';
